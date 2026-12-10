@@ -4,6 +4,8 @@ namespace ITelmenko\Logger\Laravel\Logging;
 use Exception;
 use ITelmenko\Logger\Monolog\Handler\ExceptionsProcessor;
 use Monolog\Logger;
+use Monolog\Handler\FallbackGroupHandler;
+use Monolog\Handler\StreamHandler;
 use ITelmenko\Logger\Monolog\Handler\MysqlHandler;
 
 class MySQLLogger
@@ -21,7 +23,14 @@ class MySQLLogger
         $monolog = new Logger($channel);
         $handler = new MysqlHandler();
         $handler->pushProcessor(new ExceptionsProcessor);
-        $monolog->pushHandler($handler);
+        if (isset($config['fallback_stream']) && is_string($config['fallback_stream']) && $config['fallback_stream'] !== '') {
+            $monolog->pushHandler(new FallbackGroupHandler([
+                $handler,
+                new StreamHandler($config['fallback_stream']),
+            ]));
+        } else {
+            $monolog->pushHandler($handler);
+        }
         return $monolog;
     }
 }

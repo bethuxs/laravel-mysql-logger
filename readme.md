@@ -49,6 +49,7 @@ php artisan migrate
             'via' => ITelmenko\Logger\Laravel\Logging\MySQLLogger::class,
             'connection' => env('DB_LOG_CONNECTION'),
             'table' => env('DB_LOG_TABLE'),
+            'fallback_stream' => 'php://stderr', // optional
             'name' => 'my.channel' // optional
         ],
     ],
@@ -59,6 +60,12 @@ php artisan migrate
 ```php
 Log::channel('mysql')->info('Something happened!');
 ```
+
+When `fallback_stream` is configured, a failed MySQL write is sent to that
+stream instead. Successful writes are not duplicated. If both handlers fail,
+the logging failure is suppressed so it does not interrupt application code.
+Fallback records are not automatically copied back into MySQL. When the
+option is omitted, the original MySQL-only behavior is preserved.
 
 ## TODO
 
